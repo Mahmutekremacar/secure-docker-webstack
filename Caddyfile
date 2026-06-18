@@ -1,0 +1,29 @@
+yourdomain.com {
+    # Automatic TLS via Let's Encrypt (HTTP-01 challenge)
+    tls {
+        protocols tls1.2 tls1.3
+    }
+
+    # Harden response headers
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options    "nosniff"
+        X-Frame-Options           "DENY"
+        Referrer-Policy           "strict-origin-when-cross-origin"
+        Permissions-Policy        "geolocation=(), microphone=(), camera=()"
+        -Server                   # strip the Server header entirely
+    }
+
+    # Reverse-proxy to the internal backend container
+    reverse_proxy backend_app:80 {
+        # Forward real client IP so the backend can log correctly
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+
+    # Log to stdout so Docker captures it
+    log {
+        output stdout
+        format json
+    }
+}
